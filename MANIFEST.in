@@ -1,4 +1,4 @@
-include README.md LICENSE.txt
+include README.md LICENSE.txt HISTORY.txt
 recursive-include lfs_carousel/locale *
 recursive-include lfs_carousel/templates *
 global-exclude __pycache__ *.py[co]

@@ -5,7 +5,7 @@ text and link in the management interface, and the shop shows them on its start 
 
 ## Requirements
 
-django-lfs 1.0 or newer (Django 5.2, Python 3.12+).
+django-lfs 1.12 or newer (Django 5.2, Python 3.12+).
 
 ## Installation
 
@@ -37,8 +37,10 @@ python manage.py migrate
 ## Managing the carousel
 
 With the app installed, the management interface shows a **Carousel** tab under Shop. There managers upload images
-(several at once), set each item's title, text, link and position, and delete items. Only users with the
-`core.manage_shop` permission can change the carousel; others are sent to the login page.
+(several at once), set each item's title and link, edit its text with the TinyMCE editor ("Edit text" opens it below
+the item), sort the items by drag and drop (or Alt+Arrow on an item's handle) and mark items for removal; the save
+pill saves everything at once. Only users with the `core.manage_shop` permission can change the carousel; others
+are sent to the login page.
 
 ## Showing the carousel
 
@@ -71,7 +73,4 @@ BSD 3-Clause, see [LICENSE.txt](LICENSE.txt).
 
 ## History
 
-- 2.0.0: for django-lfs 1.0 (Django 5.2): management tab in the new management interface, a default template for
-  `carousel_show`, visitors without permission are sent to the login page, tests. Removes the coin-slider files and
-  the unused, unprotected move-item and manage-items URLs.
-- 1.1: Django 1.6 compatibility.
+See [HISTORY.txt](HISTORY.txt).

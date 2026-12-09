@@ -32,6 +32,6 @@ setup(
     zip_safe=False,
     python_requires=">=3.12",
     install_requires=[
-        "django-lfs>=1.0,<2",
+        "django-lfs>=1.12,<2",
     ],
 )
