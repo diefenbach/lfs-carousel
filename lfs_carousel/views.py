@@ -3,7 +3,8 @@ from functools import update_wrapper
 import json
 
 # django imports
-from django.core.exceptions import ObjectDoesNotExist
+from django.contrib import messages
+from django.http import HttpRequest
 from django.http import HttpResponse
 from django.http import HttpResponseRedirect
 from django.template.loader import render_to_string
@@ -94,63 +95,33 @@ class LFSCarouselView(object):
             messages.success(request, _("Images have been uploaded successfully."))
             return HttpResponseRedirect(reverse("lfs_manage_shop_carousel"))
 
-    def update_items(self, request, content_type_id, object_id):
-        """Saves/deletes items with given ids (passed by request body)."""
+    def update_items(self, request: HttpRequest, content_type_id: str, object_id: str) -> HttpResponse:
+        """Saves the items of the carousel tab as the form sends them, then redirects back to the tab.
+
+        The form sends the id of every item in "item", in the order the items are shown; they are stored in this
+        order. An item with "delete-<id>" is deleted; the others get their "title-<id>", "link-<id>" and "text-<id>"
+        (HTML from the editor). Ids of other objects' items or of no item are ignored. Sends ``carousel_changed``.
+        """
         ct = lfs_get_object_or_404(ContentType, pk=content_type_id)
         obj = ct.get_object_for_this_type(pk=object_id)
 
-        # Check for action in POST data (supports both 'action' and button names)
-        action = request.POST.get("action")
-        if not action:
-            if "delete" in request.POST:
-                action = "delete"
-            elif "update" in request.POST:
-                action = "update"
-
-        message = _("Carousel items have been processed.")  # Default message
-
-        if action == "delete":
-            message = _("Carousel items have been deleted.")
-            for key in request.POST.keys():
-                if key.startswith("delete-"):
-                    try:
-                        item_id = key.split("-")[1]
-                        self.get_item_cls().objects.get(pk=item_id).delete()
-                    except (IndexError, ObjectDoesNotExist):
-                        pass
-
-        elif action == "update":
-            message = _("Carousel items have been updated.")
-            for key, value in request.POST.items():
-                if not "-" in key:
-                    continue
-                id = key.split("-")[1]
-                try:
-                    item = self.get_item_cls().objects.get(pk=id)
-                except ObjectDoesNotExist:
-                    pass
-                else:
-                    if key.startswith("title-"):
-                        item.title = value
-                        item.save()
-                    elif key.startswith("position-"):
-                        item.position = value
-                        item.save()
-                    elif key.startswith("link-"):
-                        item.link = value
-                        item.save()
-                    elif key.startswith("text-"):
-                        item.text = value
-                        item.save()
+        items = {str(item.pk): item for item in self.get_item_cls().objects.filter(content_type=ct, content_id=obj.pk)}
+        posted = [items[item_id] for item_id in dict.fromkeys(request.POST.getlist("item")) if item_id in items]
+        for position, item in enumerate(posted, start=1):
+            if f"delete-{item.pk}" in request.POST:
+                item.delete()
+                continue
+            item.title = request.POST.get(f"title-{item.pk}", item.title)
+            item.link = request.POST.get(f"link-{item.pk}", item.link)
+            item.text = request.POST.get(f"text-{item.pk}", item.text)
+            item.position = position * 10
+            item.save()
 
         self.refresh_positions(ct, object_id)
 
         carousel_changed.send(obj, request=request)
 
-        # Redirect back to the carousel tab in shop management
-        from django.contrib import messages
-
-        messages.success(request, message)
+        messages.success(request, _("Carousel items have been saved."))
         return HttpResponseRedirect(reverse("lfs_manage_shop_carousel"))
 
     # copied from contrib.admin.sites

@@ -31,8 +31,20 @@ def manager(client, shop):
     return client
 
 
+@pytest.fixture
+def items(shop):
+    return [
+        CarouselItem.objects.create(content=shop, title=title, position=position)
+        for title, position in (("First", 10), ("Second", 20), ("Third", 30))
+    ]
+
+
 def update_url(shop):
     return reverse("lfs_carousel_update_items", args=[ContentType.objects.get_for_model(shop).pk, shop.pk])
+
+
+def titles_in_order():
+    return [item.title for item in CarouselItem.objects.order_by("position")]
 
 
 def test_shop_management_has_a_carousel_tab_listing_the_items(manager, item):
@@ -41,21 +53,80 @@ def test_shop_management_has_a_carousel_tab_listing_the_items(manager, item):
     assert 'value="Summer sale"' in html
 
 
-def test_manager_updates_title_and_text_of_an_item(manager, shop, item):
-    manager.post(update_url(shop), {"action": "update", f"title-{item.id}": "Winter sale", f"text-{item.id}": "Sledges"})
+def test_tab_offers_the_items_for_sorting_by_drag_and_drop(manager, items):
+    html = manager.get(reverse("lfs_manage_shop_carousel")).content.decode()
+
+    assert "data-sortable-items" in html
+    assert [html.index(f'name="item" value="{item.id}"') for item in items] == sorted(
+        html.index(f'name="item" value="{item.id}"') for item in items
+    )
+
+
+def test_tab_offers_the_text_as_html_in_a_text_area_for_the_editor(manager, item):
+    item.text = "<p>All <strong>garden</strong> tools</p>"
+    item.save()
+
+    html = manager.get(reverse("lfs_manage_shop_carousel")).content.decode()
+
+    assert f'name="text-{item.id}"' in html
+    assert "&lt;p&gt;All &lt;strong&gt;garden&lt;/strong&gt; tools&lt;/p&gt;</textarea>" in html
+
+
+def test_manager_saves_title_link_and_html_text_of_an_item(manager, shop, item):
+    manager.post(
+        update_url(shop),
+        {
+            "item": [item.id],
+            f"title-{item.id}": "Winter sale",
+            f"link-{item.id}": "https://example.com/winter",
+            f"text-{item.id}": "<p>Sledges <em>half price</em></p>",
+        },
+    )
 
     item.refresh_from_db()
-    assert (item.title, item.text) == ("Winter sale", "Sledges")
+    assert (item.title, item.link, item.text) == (
+        "Winter sale",
+        "https://example.com/winter",
+        "<p>Sledges <em>half price</em></p>",
+    )
 
 
-def test_manager_deletes_an_item(manager, shop, item):
-    manager.post(update_url(shop), {"action": "delete", f"delete-{item.id}": "on"})
+def test_manager_saves_the_order_the_items_are_shown_in(manager, shop, items):
+    first, second, third = items
 
-    assert not CarouselItem.objects.exists()
+    manager.post(update_url(shop), {"item": [third.id, first.id, second.id]})
+
+    assert titles_in_order() == ["Third", "First", "Second"]
+
+
+def test_manager_deletes_the_items_marked_for_removal_and_saves_the_others(manager, shop, items):
+    first, second, third = items
+
+    manager.post(
+        update_url(shop),
+        {"item": [third.id, first.id, second.id], f"delete-{first.id}": "1", f"title-{third.id}": "Now first"},
+    )
+
+    assert titles_in_order() == ["Now first", "Second"]
+
+
+def test_unknown_or_foreign_item_ids_are_ignored(manager, shop, items):
+    other = CarouselItem.objects.create(content=ContentType.objects.get_for_model(shop), title="Other", position=10)
+    second = items[1]
+
+    response = manager.post(
+        update_url(shop),
+        {"item": ["999", "abc", other.id, second.id], f"title-{other.id}": "Hijacked", f"title-{second.id}": "Saved"},
+    )
+
+    assert response.status_code == 302
+    other.refresh_from_db()
+    second.refresh_from_db()
+    assert (other.title, second.title) == ("Other", "Saved")
 
 
 def test_visitor_without_permission_is_sent_to_the_login_and_changes_nothing(client, shop, item):
-    response = client.post(update_url(shop), {"action": "delete", f"delete-{item.id}": "on"})
+    response = client.post(update_url(shop), {"item": [item.id], f"delete-{item.id}": "1"})
 
     assert response.status_code == 302 and reverse("lfs_login") in response["Location"]
     assert CarouselItem.objects.filter(pk=item.pk).exists()
