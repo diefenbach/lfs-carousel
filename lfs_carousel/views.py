@@ -226,7 +226,7 @@ class LFSCarouselView(object):
         return update_wrapper(inner, view)
 
     def get_urls(self):
-        from django.urls import include, re_path
+        from django.urls import re_path
 
         def wrap(view, cacheable=False):
             def wrapper(*args, **kwargs):
