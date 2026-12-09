@@ -7,6 +7,7 @@ from django.contrib.contenttypes.models import ContentType
 from django.core.management import call_command
 from django.template import Context, Template
 from django.urls import reverse
+from django.utils import translation
 
 from lfs.core.models import Shop
 from lfs_carousel.models import CarouselItem
@@ -70,6 +71,14 @@ def test_tab_offers_the_text_as_html_in_a_text_area_for_the_editor(manager, item
 
     assert f'name="text-{item.id}"' in html
     assert "&lt;p&gt;All &lt;strong&gt;garden&lt;/strong&gt; tools&lt;/p&gt;</textarea>" in html
+
+
+def test_tab_is_german_in_a_german_shop(manager, item):
+    with translation.override("de"):
+        html = manager.get(reverse("lfs_manage_shop_carousel")).content.decode()
+
+    assert "Karussell-Einträge" in html and "Neue Bilder hochladen" in html
+    assert "Carousel Items" not in html and "Upload New Items" not in html
 
 
 def test_manager_saves_title_link_and_html_text_of_an_item(manager, shop, item):
