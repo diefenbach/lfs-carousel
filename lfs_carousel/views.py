@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 from functools import update_wrapper
+from html.parser import HTMLParser
 import json
 
 # django imports
@@ -7,6 +8,7 @@ from django.contrib import messages
 from django.http import HttpRequest
 from django.http import HttpResponse
 from django.http import HttpResponseRedirect
+from django.template import TemplateDoesNotExist
 from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
@@ -15,7 +17,9 @@ from django.contrib.contenttypes.models import ContentType
 # lfs.imports
 from django.contrib.auth.views import redirect_to_login
 from django.views.decorators.cache import never_cache
+from django.views.decorators.clickjacking import xframe_options_sameorigin
 from django.views.decorators.csrf import csrf_protect
+from django.views.decorators.http import require_POST
 from lfs.caching.utils import lfs_get_object_or_404
 from lfs.core.utils import LazyEncoder
 
@@ -27,6 +31,51 @@ from lfs_carousel.signals import carousel_changed
 import logging
 
 logger = logging.getLogger("lfs")
+
+
+class _HeadStylesheets(HTMLParser):
+    """Collects the stylesheet links and style elements of an HTML page's head, as written in the page."""
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=False)
+        self.found: list[str] = []
+        self._in_head = True
+        self._in_style = False
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag == "body":
+            self._in_head = False
+        elif not self._in_head:
+            return
+        elif tag == "link" and (dict(attrs).get("rel") or "").lower() == "stylesheet":
+            self.found.append(self.get_starttag_text())
+        elif tag == "style":
+            self._in_style = True
+            self.found.append(self.get_starttag_text())
+
+    def handle_data(self, data: str) -> None:
+        if self._in_style:
+            self.found[-1] += data
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag == "style" and self._in_style:
+            self._in_style = False
+            self.found[-1] += "</style>"
+
+
+def theme_stylesheets(request: HttpRequest) -> str:
+    """Returns the stylesheets the shop's theme loads in the head of its base template ``lfs/base.html``, as HTML.
+
+    The base template is rendered for the request and only its stylesheet links and style elements are kept, so
+    the theme decides what is loaded, without the page around it. Without a base template, nothing is returned.
+    """
+    try:
+        page = render_to_string("lfs/base.html", request=request)
+    except TemplateDoesNotExist:
+        return ""
+    parser = _HeadStylesheets()
+    parser.feed(page)
+    return "\n".join(parser.found)
 
 
 class LFSCarouselView(object):
@@ -124,6 +173,32 @@ class LFSCarouselView(object):
         messages.success(request, _("Carousel items have been saved."))
         return HttpResponseRedirect(reverse("lfs_manage_shop_carousel"))
 
+    def preview_item(self, request: HttpRequest, content_type_id: str, object_id: str, item_id: str) -> HttpResponse:
+        """Shows an item as the shop's carousel shows it, with the posted "title", "link" and "text".
+
+        The page renders the item with the carousel template of the shop's theme and loads the theme's stylesheets
+        (``theme_stylesheets``), for an iframe in the management (same origin only). Nothing is saved; the image is
+        the stored one.
+        Raises Http404 for an item of another object.
+        """
+        ct = lfs_get_object_or_404(ContentType, pk=content_type_id)
+        obj = ct.get_object_for_this_type(pk=object_id)
+        item = lfs_get_object_or_404(self.get_item_cls(), pk=item_id, content_type=ct, content_id=obj.pk)
+        item.title = request.POST.get("title", "")
+        item.link = request.POST.get("link", "")
+        item.text = request.POST.get("text", "")
+
+        carousel_html = render_to_string(
+            "lfs_carousel/carousel.html", {"items": [item], "obj": obj, "ct": ct}, request=request
+        )
+        return HttpResponse(
+            render_to_string(
+                "lfs_carousel/preview.html",
+                {"stylesheets": theme_stylesheets(request), "carousel": carousel_html},
+                request=request,
+            )
+        )
+
     # copied from contrib.admin.sites
     def has_permission(self, request):
         """Returns True if the given HttpRequest has permission to view
@@ -169,6 +244,11 @@ class LFSCarouselView(object):
                 r"^update-items/(?P<content_type_id>\d*)/(?P<object_id>\d*)/$",
                 wrap(self.update_items),
                 name="lfs_carousel_update_items",
+            ),
+            re_path(
+                r"^preview-item/(?P<content_type_id>\d*)/(?P<object_id>\d*)/(?P<item_id>\d+)/$",
+                wrap(xframe_options_sameorigin(require_POST(self.preview_item))),
+                name="lfs_carousel_preview_item",
             ),
         ]
 

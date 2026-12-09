@@ -1,0 +1,15 @@
+{% load i18n %}<!doctype html>
+{% get_current_language as LANGUAGE_CODE %}
+{# The preview of a carousel item for the management: the shop's carousel template with the theme's stylesheets. #}
+<html lang="{{ LANGUAGE_CODE }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    {{ stylesheets|safe }}
+    <title>{% translate 'Preview' %}</title>
+</head>
+<body class="lfs">
+<main class="container py-3">{{ carousel|safe }}</main>
+</body>
+</html>

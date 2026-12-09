@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: lfs-carousel\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 07:36-0600\n"
+"POT-Creation-Date: 2026-12-09 07:45-0600\n"
 "PO-Revision-Date: 2026-12-09 14:00+0100\n"
 "Last-Translator: Kai Diefenbach\n"
 "Language-Team: German\n"
@@ -21,81 +21,90 @@ msgstr "Inhaltstyp"
 msgid "Content id"
 msgstr "Inhalts-ID"
 
-#: models.py:37 templates/lfs_carousel/items.html:20
-#: templates/lfs_carousel/items.html:38
+#: models.py:37 templates/lfs_carousel/items.html:21
+#: templates/lfs_carousel/items.html:39
 msgid "Title"
 msgstr "Titel"
 
-#: models.py:38 templates/lfs_carousel/items.html:19
+#: models.py:38 templates/lfs_carousel/items.html:20
 msgid "Image"
 msgstr "Bild"
 
-#: models.py:39 templates/lfs_carousel/items.html:21
-#: templates/lfs_carousel/items.html:43
+#: models.py:39 templates/lfs_carousel/items.html:22
+#: templates/lfs_carousel/items.html:44
 msgid "URL"
 msgstr "URL"
 
-#: models.py:40 templates/lfs_carousel/items.html:22
-#: templates/lfs_carousel/items.html:61
+#: models.py:40 templates/lfs_carousel/items.html:23
+#: templates/lfs_carousel/items.html:68
 msgid "Text"
 msgstr "Text"
 
-#: models.py:41 templates/lfs_carousel/items.html:18
+#: models.py:41 templates/lfs_carousel/items.html:19
 msgid "Position"
 msgstr "Position"
 
-#: templates/lfs_carousel/items.html:10
+#: templates/lfs_carousel/items.html:11
 msgid "Carousel Items"
 msgstr "Karussell-Einträge"
 
-#: templates/lfs_carousel/items.html:23
+#: templates/lfs_carousel/items.html:24
 msgid "Actions"
 msgstr "Aktionen"
 
-#: templates/lfs_carousel/items.html:39
+#: templates/lfs_carousel/items.html:40
 msgid "Enter title"
 msgstr "Titel eingeben"
 
-#: templates/lfs_carousel/items.html:44
+#: templates/lfs_carousel/items.html:45
 msgid "Enter URL"
 msgstr "URL eingeben"
 
-#: templates/lfs_carousel/items.html:50
+#: templates/lfs_carousel/items.html:54 templates/lfs_carousel/items.html:85
+#: templates/lfs_carousel/items.html:89 templates/lfs_carousel/preview.html:10
+msgid "Preview"
+msgstr "Vorschau"
+
+#: templates/lfs_carousel/items.html:60
 msgid "Edit text"
 msgstr "Text bearbeiten"
 
-#: templates/lfs_carousel/items.html:77
+#: templates/lfs_carousel/items.html:86
+msgid "Close"
+msgstr "Schließen"
+
+#: templates/lfs_carousel/items.html:98
 msgid "No carousel items yet."
 msgstr "Noch keine Karussell-Einträge."
 
-#: templates/lfs_carousel/items.html:78
+#: templates/lfs_carousel/items.html:99
 msgid "Upload some images to get started."
 msgstr "Laden Sie Bilder hoch, um zu beginnen."
 
-#: templates/lfs_carousel/items.html:84
+#: templates/lfs_carousel/items.html:105
 msgid "Upload New Items"
 msgstr "Neue Bilder hochladen"
 
-#: templates/lfs_carousel/items.html:88
+#: templates/lfs_carousel/items.html:109
 msgid "Select Images"
 msgstr "Bilder auswählen"
 
-#: templates/lfs_carousel/items.html:90
+#: templates/lfs_carousel/items.html:111
 msgid "You can select multiple images at once."
 msgstr "Sie können mehrere Bilder auf einmal auswählen."
 
-#: templates/lfs_carousel/items.html:94
+#: templates/lfs_carousel/items.html:115
 msgid "Upload Images"
 msgstr "Bilder hochladen"
 
-#: views.py:61
+#: views.py:109
 msgid "Carousel items have been added."
 msgstr "Karussell-Einträge wurden hinzugefügt."
 
-#: views.py:95
+#: views.py:143
 msgid "Images have been uploaded successfully."
 msgstr "Die Bilder wurden hochgeladen."
 
-#: views.py:124
+#: views.py:172
 msgid "Carousel items have been saved."
 msgstr "Karussell-Einträge wurden gespeichert."

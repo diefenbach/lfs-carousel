@@ -4,7 +4,8 @@ The carousel tab of the shop management (carousel_management tag): the carousel 
 the save pill, like the Units tab of django-lfs. An item is dragged anywhere but its fields, or moved with Alt+Arrow
 on its focused handle (django-lfs's sortable-items.js), and sends its id in "item" in the order shown. Its trash
 button marks it "Will be removed" (delete-<id> is sent instead of its fields). Each item is a <tbody>, so its text
-editor (TinyMCE, set up when the text is opened) moves with it in the row below.
+editor (TinyMCE, set up when the text is opened) moves with it in the row below. The eye button shows the item as the
+shop's carousel shows it, with the values in the form, in an iframe in a modal (preview_item; nothing is saved).
 {% endcomment %}
 <div id="carousel-items">
     <h3 class="h5 mb-3">{% trans 'Carousel Items' %}</h3>
@@ -48,6 +49,12 @@ editor (TinyMCE, set up when the text is opened) moves with it in the row below.
                                 </td>
                                 <td class="text-end text-nowrap">
                                     <button type="button" class="btn btn-sm btn-outline-secondary me-1"
+                                            data-carousel-preview="{% url 'lfs_carousel_preview_item' ct.pk obj.pk item.id %}"
+                                            data-item-id="{{ item.id }}"
+                                            title="{% trans 'Preview' %}" aria-label="{% trans 'Preview' %}">
+                                        <i class="bi bi-eye" aria-hidden="true"></i>
+                                    </button>
+                                    <button type="button" class="btn btn-sm btn-outline-secondary me-1"
                                             data-carousel-text-toggle aria-expanded="false"
                                             aria-controls="carousel-text-{{ item.id }}">
                                         <i class="bi bi-pencil" aria-hidden="true"></i> {% trans 'Edit text' %}
@@ -71,6 +78,20 @@ editor (TinyMCE, set up when the text is opened) moves with it in the row below.
             {# After the save pill: Enter in a field submits with the first submit button of the form. #}
             {% include "manage/snippets/sortable_items_confirm.html" %}
         </form>
+        <div class="modal fade" id="carousel-preview" tabindex="-1" aria-labelledby="carousel-preview-title" aria-hidden="true">
+            <div class="modal-dialog modal-xl modal-fullscreen-md-down">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2 class="modal-title h5" id="carousel-preview-title">{% trans 'Preview' %}</h2>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% trans 'Close' %}"></button>
+                    </div>
+                    <div class="modal-body p-0">
+                        <iframe name="carousel-preview-frame" title="{% trans 'Preview' %}" class="d-block w-100 border-0"
+                                style="height: 75vh;"></iframe>
+                    </div>
+                </div>
+            </div>
+        </div>
     {% else %}
         <div class="text-center py-5 text-muted">
             <i class="bi bi-images display-4 d-block mb-3"></i>
@@ -138,6 +159,37 @@ editor (TinyMCE, set up when the text is opened) moves with it in the row below.
             if (!textarea.closest("tr").hidden) setUp(textarea);
         });
     }
+
+    // The preview gets the item's values as they are in the form now, posted into the modal's iframe.
+    document.addEventListener("click", function (event) {
+        const button = event.target.closest("[data-carousel-preview]");
+        if (!button) return;
+        const id = button.dataset.itemId;
+        const updateForm = button.form;
+        const editor = tinymce.get("text-" + id);
+        const values = {
+            csrfmiddlewaretoken: updateForm.elements.csrfmiddlewaretoken.value,
+            title: updateForm.elements["title-" + id].value,
+            link: updateForm.elements["link-" + id].value,
+            text: editor ? editor.getContent() : updateForm.elements["text-" + id].value,
+        };
+        const form = document.createElement("form");
+        form.method = "post";
+        form.action = button.dataset.carouselPreview;
+        form.target = "carousel-preview-frame";
+        form.hidden = true;
+        Object.entries(values).forEach(function ([name, value]) {
+            const input = document.createElement("input");
+            input.type = "hidden";
+            input.name = name;
+            input.value = value;
+            form.appendChild(input);
+        });
+        document.body.appendChild(form);
+        form.submit();
+        form.remove();
+        bootstrap.Modal.getOrCreateInstance(document.getElementById("carousel-preview")).show();
+    });
 
     document.addEventListener("click", function (event) {
         const toggle = event.target.closest("[data-carousel-text-toggle]");

@@ -10,6 +10,8 @@ Added
   of django-lfs; the order shown is the order saved.
 * Management: the text of an item is edited with the TinyMCE editor of the management interface, in a row that opens
   below the item ("Edit text"); the item's row shows the beginning of the text.
+* Management: the eye button of an item shows it as the shop's carousel shows it (the theme's carousel template and
+  stylesheets), with the title, link and text as they are in the form, before saving, in a modal ("Preview").
 * German translation.
 
 Changed
