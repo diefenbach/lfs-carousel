@@ -95,7 +95,8 @@ def test_tab_is_german_in_a_german_shop(manager, item):
     with translation.override("de"):
         html = manager.get(reverse("lfs_manage_shop_carousel")).content.decode()
 
-    assert "Karussell-Einträge" in html and "Neue Bilder hochladen" in html and "Vorschau" in html
+    assert "Karussell-Einträge" in html and "Neue Bilder hochladen" in html
+    assert "Vorschau" in html and "Text schließen" in html
     assert "Carousel Items" not in html and "Upload New Items" not in html
 
 

@@ -56,8 +56,9 @@ shop's carousel shows it, with the values in the form, in an iframe in a modal (
                                     </button>
                                     <button type="button" class="btn btn-sm btn-outline-secondary me-1"
                                             data-carousel-text-toggle aria-expanded="false"
-                                            aria-controls="carousel-text-{{ item.id }}">
-                                        <i class="bi bi-pencil" aria-hidden="true"></i> {% trans 'Edit text' %}
+                                            aria-controls="carousel-text-{{ item.id }}"
+                                            data-label-open="{% trans 'Edit text' %}" data-label-close="{% trans 'Close text' %}">
+                                        <i class="bi bi-pencil" aria-hidden="true"></i> <span>{% trans 'Edit text' %}</span>
                                     </button>
                                     {% include "manage/snippets/sortable_item_remove.html" %}
                                 </td>
@@ -68,6 +69,11 @@ shop's carousel shows it, with the values in the form, in an iframe in a modal (
                                     <label class="form-label small" for="text-{{ item.id }}">{% trans 'Text' %}</label>
                                     <textarea id="text-{{ item.id }}" name="text-{{ item.id }}" rows="6" class="form-control"
                                               data-carousel-editor>{{ item.text }}</textarea>
+                                    <div class="text-end mt-2">
+                                        <button type="button" class="btn btn-sm btn-outline-secondary" data-carousel-text-close>
+                                            <i class="bi bi-chevron-up" aria-hidden="true"></i> {% trans 'Close' %}
+                                        </button>
+                                    </div>
                                 </td>
                             </tr>
                         </tbody>
@@ -120,7 +126,8 @@ shop's carousel shows it, with the values in the form, in an iframe in a modal (
 <script>
 // The text of an item is edited with TinyMCE in the row below it, set up the first time it is opened. Moving an
 // element reloads the editor's iframe and loses its content, so the editor of an item that is dragged or moved with
-// Alt+Arrow is written back to its textarea and taken down first, and set up again once the item is in place.
+// Alt+Arrow is written back to its textarea and taken down first, and set up again once the item is in place. The row
+// closes with its toggle (then "Close text"), its own close button or Escape; the text stays in the form.
 (function () {
     const EDITOR = "textarea[data-carousel-editor]";
 
@@ -141,6 +148,10 @@ shop's carousel shows it, with the values in the form, in an iframe in a modal (
                     editor.lfsLoadedContent = textarea.dataset.loadedContent;
                 });
                 editor.on("input change undo redo", function () { updateSavePill(editor.formElement); });
+                // Keys in the editor stay in its iframe, so Escape is caught here.
+                editor.on("keydown", function (event) {
+                    if (event.key === "Escape") closeAndFocusToggle(textarea.closest("tr"));
+                });
             },
         });
     }
@@ -191,13 +202,41 @@ shop's carousel shows it, with the values in the form, in an iframe in a modal (
         bootstrap.Modal.getOrCreateInstance(document.getElementById("carousel-preview")).show();
     });
 
+    function toggleOf(row) {
+        return document.querySelector('[data-carousel-text-toggle][aria-controls="' + row.id + '"]');
+    }
+
+    function setOpen(toggle, open) {
+        const row = document.getElementById(toggle.getAttribute("aria-controls"));
+        if (!open) {
+            // Keeps the edited text in the textarea, which is what the form sends.
+            const editor = tinymce.get(row.querySelector(EDITOR).id);
+            if (editor) editor.save();
+        }
+        row.hidden = !open;
+        toggle.setAttribute("aria-expanded", String(open));
+        toggle.querySelector("span").textContent = open ? toggle.dataset.labelClose : toggle.dataset.labelOpen;
+        toggle.querySelector("i").className = "bi " + (open ? "bi-chevron-up" : "bi-pencil");
+        if (open) setUp(row.querySelector(EDITOR));
+    }
+
+    function closeAndFocusToggle(row) {
+        const toggle = toggleOf(row);
+        setOpen(toggle, false);
+        toggle.focus();
+    }
+
     document.addEventListener("click", function (event) {
         const toggle = event.target.closest("[data-carousel-text-toggle]");
-        if (!toggle) return;
-        const row = document.getElementById(toggle.getAttribute("aria-controls"));
-        row.hidden = !row.hidden;
-        toggle.setAttribute("aria-expanded", String(!row.hidden));
-        if (!row.hidden) setUp(row.querySelector(EDITOR));
+        if (toggle) setOpen(toggle, toggle.getAttribute("aria-expanded") !== "true");
+        const close = event.target.closest("[data-carousel-text-close]");
+        if (close) closeAndFocusToggle(close.closest("tr"));
+    });
+
+    document.addEventListener("keydown", function (event) {
+        if (event.key !== "Escape") return;
+        const row = event.target.closest && event.target.closest('tr[id^="carousel-text-"]');
+        if (row) closeAndFocusToggle(row);
     });
 
     // SortableJS dispatches "start" and "end" on the list; nothing is moved before "start".
