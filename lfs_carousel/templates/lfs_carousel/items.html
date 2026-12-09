@@ -47,20 +47,23 @@ shop's carousel shows it, with the values in the form, in an iframe in a modal (
                                 <td>
                                     <small class="text-body-secondary">{# The text is HTML: its entities (&nbsp;, &ouml;) show as characters. #}{{ item.text|striptags|truncatewords:8|safe }}</small>
                                 </td>
-                                <td class="text-end text-nowrap">
-                                    <button type="button" class="btn btn-sm btn-outline-secondary me-1"
-                                            data-carousel-preview="{% url 'lfs_carousel_preview_item' ct.pk obj.pk item.id %}"
-                                            data-item-id="{{ item.id }}"
-                                            title="{% trans 'Preview' %}" aria-label="{% trans 'Preview' %}">
-                                        <i class="bi bi-eye" aria-hidden="true"></i>
-                                    </button>
-                                    <button type="button" class="btn btn-sm btn-outline-secondary me-1"
-                                            data-carousel-text-toggle aria-expanded="false"
-                                            aria-controls="carousel-text-{{ item.id }}"
-                                            data-label-open="{% trans 'Edit text' %}" data-label-close="{% trans 'Close text' %}">
-                                        <i class="bi bi-pencil" aria-hidden="true"></i> <span>{% trans 'Edit text' %}</span>
-                                    </button>
-                                    {% include "manage/snippets/sortable_item_remove.html" %}
+                                <td>
+                                    {# lh-1: as small as the icon-only trash button of the snippet. #}
+                                    <div class="d-flex justify-content-end align-items-center gap-1 text-nowrap">
+                                        <button type="button" class="btn btn-sm btn-outline-secondary lh-1"
+                                                data-carousel-preview="{% url 'lfs_carousel_preview_item' ct.pk obj.pk item.id %}"
+                                                data-item-id="{{ item.id }}"
+                                                title="{% trans 'Preview' %}" aria-label="{% trans 'Preview' %}">
+                                            <i class="bi bi-eye" aria-hidden="true"></i>
+                                        </button>
+                                        <button type="button" class="btn btn-sm btn-outline-secondary lh-1"
+                                                data-carousel-text-toggle aria-expanded="false"
+                                                aria-controls="carousel-text-{{ item.id }}"
+                                                data-label-open="{% trans 'Edit text' %}" data-label-close="{% trans 'Close text' %}">
+                                            <i class="bi bi-pencil" aria-hidden="true"></i> <span>{% trans 'Edit text' %}</span>
+                                        </button>
+                                        {% include "manage/snippets/sortable_item_remove.html" %}
+                                    </div>
                                 </td>
                             </tr>
                             <tr id="carousel-text-{{ item.id }}" hidden>
