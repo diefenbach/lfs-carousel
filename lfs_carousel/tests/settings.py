@@ -39,7 +39,6 @@ TEMPLATES = [
 ]
 USE_TZ = True
 LANGUAGE_CODE = "en"
-SESSION_SERIALIZER = "lfs.core.pickle_serializer.PickleSerializer"
 CRISPY_ALLOWED_TEMPLATE_PACKS = "bootstrap5"
 CRISPY_TEMPLATE_PACK = "bootstrap5"
 REVIEWS_IS_MODERATED = False
