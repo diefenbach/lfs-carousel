@@ -8,7 +8,9 @@ from django.contrib.auth import get_user_model
 from django.contrib.contenttypes.models import ContentType
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command
+from django.conf import settings
 from django.template import Context, Template
+from django.test import override_settings
 from django.urls import reverse
 from django.utils import translation
 
@@ -168,7 +170,10 @@ def test_visitor_cannot_reorder_items(client, shop, item):
 
 
 def test_carousel_show_renders_the_items_without_a_theme(shop, item):
-    html = Template("{% load lfs_carousel_tags %}{% carousel_show shop %}").render(Context({"shop": shop}))
+    # django-lfs 1.13 put its default theme into LFS_APPS; without it the add-on's own template renders.
+    apps = [app for app in settings.INSTALLED_APPS if app != "lfs.theme"]
+    with override_settings(INSTALLED_APPS=apps):
+        html = Template("{% load lfs_carousel_tags %}{% carousel_show shop %}").render(Context({"shop": shop}))
 
     assert "Summer sale" in html and 'href="https://example.com/sale"' in html and "All garden tools" in html
 
