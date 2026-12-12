@@ -21,8 +21,7 @@ ROOT_URLCONF = "lfs_carousel.tests.urls"
 STATIC_URL = "static/"
 STATIC_ROOT = "/tmp/lfs-carousel-tests/static"
 MEDIA_ROOT = "/tmp/lfs-carousel-tests/media"
-STATICFILES_FINDERS = ["django.contrib.staticfiles.finders.AppDirectoriesFinder", "compressor.finders.CompressorFinder"]
-COMPRESS_ENABLED = False
+STATICFILES_FINDERS = ["django.contrib.staticfiles.finders.AppDirectoriesFinder"]
 TEMPLATES = [
     {
         "BACKEND": "django.template.backends.django.DjangoTemplates",
