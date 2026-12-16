@@ -63,9 +63,12 @@ them into a slider. Without items it renders nothing.
 ## Development
 
 ```sh
-pip install -e . pytest pytest-django
+pip install -e . pytest pytest-django pytest-playwright
+playwright install chromium
 pytest
 ```
+
+Without pytest-playwright the browser tests (the width of the management table) are skipped.
 
 ## License
 
