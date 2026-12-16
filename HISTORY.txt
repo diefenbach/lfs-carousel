@@ -1,6 +1,16 @@
 HISTORY
 =======
 
+2.1.1 (unreleased)
+==================
+
+Fixed
+
+* Management: the carousel items table is no longer squeezed into the width of a form (48rem), which cut the title
+  and URL fields down to a few characters and wrapped the text into several lines. It is now up to 80rem wide, the
+  title and URL fields are at least 14rem and 18rem wide and the text takes the rest; on a phone the table scrolls
+  sideways. The upload below keeps the width of a form.
+
 2.1.0 (2026-12-09)
 ==================
 

@@ -7,6 +7,14 @@ button marks it "Will be removed" (delete-<id> is sent instead of its fields). E
 editor (TinyMCE, set up when the text is opened) moves with it in the row below. The eye button shows the item as the
 shop's carousel shows it, with the values in the form, in an iframe in a modal (preview_item; nothing is saved).
 {% endcomment %}
+<style>
+    /* The items table is a data table with three text columns: it is wider than a form (up to 80rem), even where the tab
+       puts the carousel in the width of a form (django-lfs's shop tab); the upload below stays narrow. */
+    .lfs-form-width:has(> #carousel-items) { max-width: 80rem; }
+    #carousel-items .carousel-title { min-width: 14rem; }
+    #carousel-items .carousel-link { min-width: 18rem; }
+    #carousel-items .carousel-text { min-width: 12rem; }
+</style>
 <div id="carousel-items">
     <h3 class="h5 mb-3">{% trans 'Carousel Items' %}</h3>
     {% if items %}
@@ -18,10 +26,10 @@ shop's carousel shows it, with the values in the form, in an iframe in a modal (
                         <tr>
                             <th scope="col" style="width: 40px;"><span class="visually-hidden">{% trans 'Position' %}</span></th>
                             <th scope="col" style="width: 80px;">{% trans 'Image' %}</th>
-                            <th scope="col">{% trans 'Title' %}</th>
-                            <th scope="col">{% trans 'URL' %}</th>
-                            <th scope="col">{% trans 'Text' %}</th>
-                            <th scope="col" class="text-end"><span class="visually-hidden">{% trans 'Actions' %}</span></th>
+                            <th scope="col" class="carousel-title">{% trans 'Title' %}</th>
+                            <th scope="col" class="carousel-link">{% trans 'URL' %}</th>
+                            <th scope="col" class="carousel-text w-100">{% trans 'Text' %}</th>
+                            <th scope="col" class="text-end text-nowrap"><span class="visually-hidden">{% trans 'Actions' %}</span></th>
                         </tr>
                     </thead>
                     {% for item in items %}
@@ -112,7 +120,7 @@ shop's carousel shows it, with the values in the form, in an iframe in a modal (
     <hr class="my-4">
 
     <h3 class="h5 mb-3">{% trans 'Upload New Items' %}</h3>
-    <form action="{% url 'lfs_carousel_add_item' ct.pk obj.pk %}" method="POST" enctype="multipart/form-data">
+    <form class="lfs-form-width" action="{% url 'lfs_carousel_add_item' ct.pk obj.pk %}" method="POST" enctype="multipart/form-data">
         {% csrf_token %}
         <div class="mb-3">
             <label for="carousel-files" class="form-label">{% trans 'Select Images' %}</label>
